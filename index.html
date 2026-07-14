@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <!-- <link rel="stylesheet" href="style.css"> -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:#050816;
+            background-image:
+            radial-gradient(circle at top left,#00fff255,transparent 35%),
+            radial-gradient(circle at bottom right,#7b2ff755,transparent 35%);
+            padding:40px;
+            overflow-x:hidden;
+        }
+
+        /* Animated glowing background */
+        body::before{
+            content:"";
+            position:fixed;
+            inset:0;
+            background:
+            linear-gradient(90deg,transparent 49%,rgba(0,255,255,.05) 50%,transparent 51%),
+            linear-gradient(transparent 49%,rgba(0,255,255,.05) 50%,transparent 51%);
+            background-size:70px 70px;
+            animation:gridMove 8s linear infinite;
+            z-index:-1;
+        }
+
+        @keyframes gridMove{
+            from{
+                transform:translateY(0);
+            }
+            to{
+                transform:translateY(70px);
+            }
+        }
+
+        .container{
+            width:100%;
+            max-width:900px;
+            background:rgba(10,15,30,.85);
+            backdrop-filter:blur(20px);
+            border:1px solid rgba(0,255,255,.25);
+            border-radius:22px;
+            padding:40px;
+            box-shadow:
+            0 0 15px #00ffff44,
+            0 0 40px #7b2ff733,
+            inset 0 0 20px rgba(255,255,255,.04);
+        }
+
+        .container h1{
+            text-align:center;
+            font-size:3rem;
+            color:#00ffff;
+            text-shadow:
+            0 0 10px #00ffff,
+            0 0 25px #00ffff;
+            margin-bottom:8px;
+        }
+
+        .container h3{
+            text-align:center;
+            color:#9ad8ff;
+            font-weight:500;
+            margin-bottom:12px;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:#cbd5e1;
+            margin-bottom:30px;
+            font-size:15px;
+        }
+
+        textarea{
+            width:100%;
+            min-height:260px;
+            resize:vertical;
+            padding:20px;
+            border-radius:16px;
+            background:#0d1326;
+            color:#ffffff;
+            border:2px solid #00ffff55;
+            outline:none;
+            font-size:16px;
+            line-height:1.8;
+            transition:.35s;
+        }
+
+        textarea::placeholder{
+            color:#7c8aa5;
+        }
+
+        textarea:focus{
+            border-color:#00ffff;
+            box-shadow:
+            0 0 10px #00ffff,
+            0 0 25px #00ffff55;
+        }
+
+        button{
+            width:100%;
+            margin-top:22px;
+            padding:16px;
+            border:none;
+            border-radius:14px;
+            font-size:18px;
+            font-weight:600;
+            color:white;
+            cursor:pointer;
+            background:linear-gradient(135deg,#00ffff,#6d28d9);
+            transition:.35s;
+            box-shadow:
+            0 0 15px #00ffff66,
+            0 0 35px #6d28d966;
+        }
+
+        button:hover{
+            transform:translateY(-4px) scale(1.02);
+            box-shadow:
+            0 0 25px #00ffff,
+            0 0 50px #6d28d9;
+        }
+
+        button:active{
+            transform:scale(.98);
+        }
+
+        .summary-output{
+            margin-top:35px;
+            padding:25px;
+            border-radius:18px;
+            background:#0d1326;
+            border:2px solid #00ffff33;
+            box-shadow:
+            inset 0 0 20px rgba(0,255,255,.05),
+            0 0 20px rgba(0,255,255,.08);
+        }
+
+        .summary-output h3{
+            color:#00ffff;
+            text-shadow:0 0 10px #00ffff;
+            margin-bottom:15px;
+            text-align:left;
+        }
+
+        #summary-text{
+            color:#d9f5ff;
+            line-height:1.9;
+            font-size:16px;
+        }
+
+        textarea::-webkit-scrollbar{
+            width:8px;
+        }
+
+        textarea::-webkit-scrollbar-thumb{
+            background:#00ffff;
+            border-radius:20px;
+        }
+
+        textarea::-webkit-scrollbar-track{
+            background:#0d1326;
+        }
+
+        /* Floating neon particles */
+
+        .container::before,
+        .container::after{
+            content:"";
+            position:absolute;
+            width:180px;
+            height:180px;
+            border-radius:50%;
+            filter:blur(70px);
+            z-index:-1;
+        }
+
+        .container::before{
+            background:#00ffff55;
+            top:-60px;
+            left:-60px;
+        }
+
+        .container::after{
+            background:#7b2ff755;
+            bottom:-60px;
+            right:-60px;
+        }
+
+        @media(max-width:768px){
+
+            .container{
+                padding:25px;
+            }
+
+            .container h1{
+                font-size:2.2rem;
+            }
+
+            textarea{
+                min-height:220px;
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Text Summarizer</h1>
+        <h3>using HuggingFace Transformer</h3>
+        <p>Write or Paste your content below for summarization.</p>
+
+        <form id="summarization-form">
+            <textarea id="dialogue-input" placeholder="Enter your content here...." required></textarea>
+            <button type="submit">Summarize</button>
+        </form>
+
+        <div class="summary-output">
+            <h3 id="summary-heading">Content Summary</h3>
+            <p id="summary-text"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            // Get references to elements
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-text");
+            const submitButton = e.target.querySelector("button");
+
+            const dialogue = dialogueInput.value.trim();
+            if (!dialogue) return;
+
+            // Show processing message and disable button
+            summaryText.innerText = "Processing...";
+            submitButton.disabled = true;
+
+            try {
+                // Send dialogue to backend
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ dialogue }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+            } catch (err) {
+                // Show any error messages
+                summaryText.innerText = `Error: ${err.message}`;
+            } finally {
+                // Re-enable the button
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
